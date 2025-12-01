@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Theme tokens for Tailwind v4 (@theme) */
+@theme {
+  --color-success-500: #12b76a;
+
+  --color-background: 247 248 252; /* #F7F8FC */
+  --color-foreground: 15 23 42;    /* slate-900 */
+  --color-card: 255 255 255;        /* white */
+  --color-muted: 243 244 246;       /* gray-100 */
+  --color-muted-foreground: 107 114 128; /* gray-500 */
+  --color-border: 229 231 235;      /* gray-200 */
+  --color-primary: 59 130 246;      /* blue-500 */
+  --color-primary-foreground: 255 255 255; /* white */
+  --radius: 0.75rem; /* lg */
+}
+
+:root {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica Neue, Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+}
+
+/* Simple utility helpers not covered by Tailwind tokens */
+.card {
+  background-color: rgb(var(--color-card));
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius);
+}
+
+.muted {
+  color: rgb(var(--color-muted-foreground));
+}
