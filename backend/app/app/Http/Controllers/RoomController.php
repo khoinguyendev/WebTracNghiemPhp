@@ -79,12 +79,13 @@ class RoomController extends Controller
             ], 404);
         }
 
-        $room->status = $validated['status'];
+        // $room->status = $validated['status'];
         $room->save();
         Http::post("http://127.0.0.1:3001/start-exam", [
                 'event' => 'candidate.start_exam',
                 'data' => [
                     'roomId' => $room->id,
+                    'time' => $room->time,
                 ],
                 'room' => 'room.' . $room->id, // nếu muốn phát theo room
             ]);
@@ -93,5 +94,33 @@ class RoomController extends Controller
             'room' => $room
         ], 200);
     }
+    public function updateStatusF(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:pending,running,finished'
+        ]);
 
+        $room = Room::find($id);
+
+        if (!$room) {
+            return response()->json([
+                'message' => 'Không tìm thấy phòng.'
+            ], 404);
+        }
+
+        // $room->status = $validated['status'];
+        $room->save();
+        Http::post("http://127.0.0.1:3001/finnal-exam", [
+                'event' => 'candidate.finnal-exam',
+                'data' => [
+                    'roomId' => $room->id,
+                    'time' => $room->time,
+                ],
+                'room' => 'room.' . $room->id, // nếu muốn phát theo room
+            ]);
+        return response()->json([
+            'message' => 'Cập nhật trạng thái thành công.',
+            'room' => $room
+        ], 200);
+    }
 }

@@ -138,4 +138,35 @@ public function check(Request $request): JsonResponse
             'total_candidates' => $room->candidates->count()
         ]);
     }
+
+    public function updateScore(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'score' => 'required|numeric|min:0|max:10',
+        ]);
+
+        $candidate = ExamCandidate::find($id);
+
+        if (!$candidate) {
+            return response()->json([
+                'message' => 'Không tìm thấy thí sinh.'
+            ], 404);
+        }
+
+        $candidate->score = $validated['score'];
+        $candidate->graded = true;
+        $candidate->save();
+        Http::post("http://127.0.0.1:3001/score", [
+                'event' => 'candidate.score_updated',
+                'data' => [
+                    'candidateId' => $candidate->id,
+                    'score' => $candidate->score,
+                ],
+                'room' => 'room.' . $candidate->room_id, // nếu muốn phát theo room
+            ]);
+        return response()->json([
+            'message' => 'Cập nhật trạng thái thành công.',
+            'candidate' => $candidate
+        ], 200);
+    }
 }

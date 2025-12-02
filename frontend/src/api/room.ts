@@ -36,6 +36,13 @@ export async function updateRoom({status, id}: {status: string; id: string}) {
     withAuth: true,
   });
 }
+export async function updateRoomF({status, id}: {status: string; id: string}) {
+  return request<Room>(`api/rooms/${id}/statusf`, {
+    method: "PUT",
+    data: {status},
+    withAuth: true,
+  });
+}
 export type ResponsePage<T> = {
   data: T[];
   total: number;

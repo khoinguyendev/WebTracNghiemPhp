@@ -106,7 +106,7 @@ export default function RoomsPage() {
                   <td className="px-4 py-3">{formatDate(t.updated_at)}</td>
                   <td className="px-4 py-3 flex gap-2">
                     <Link to={`${t.id}/rooms-users`} className="text-blue-500 hover:underline">
-                      Thêm danh sách người thi
+                      Vào phòng
                     </Link>
                   </td>
                 </tr>

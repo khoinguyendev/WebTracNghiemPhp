@@ -18,7 +18,9 @@ const ExamRoom = () => {
   const [isModalOpen, setIsModalOpen] = useState(true);
   const [identifier, setIdentifier] = useState("");
   const [candidate, setCandidate] = useState<{
+    id: number;
     name: string;
+    identifier: string;
     birth_date: string;
   } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -68,8 +70,10 @@ const ExamRoom = () => {
 
       // Lưu candidate thành công
       setCandidate({
+        id: res.data.id,
         name: res.data.name,
         birth_date: res.data.birth_date,
+        identifier: res.data.identifier,
       });
       localStorage.setItem("candidateIdentifier", identifier);
       // Tham gia room Socket.IO

@@ -28,6 +28,8 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:api', 'role:admin'])->group(function () {
     Route::post('/exams', [ExamController::class, 'store']); // Chỉ admin được phép tạo đề thi
     Route::put('/rooms/{id}/status', [RoomController::class, 'updateStatus']);
+    Route::put('/rooms/{id}/statusf', [RoomController::class, 'updateStatusF']);
+
     Route::get('/rooms/{id}/details', [ExamCandidateController::class, 'getRoomDetails']);
 });
 
@@ -55,3 +57,4 @@ Route::get('/rooms/{id}/check', [RoomController::class, 'checkRoom']);
 Route::get('/exam-candidates', [ExamCandidateController::class, 'index']);
 Route::post('/exam-candidates/bulk', [ExamCandidateController::class, 'storeMany']);
 Route::get('/exam-candidates/check', [ExamCandidateController::class, 'check']);
+Route::put('/exam-candidates/{id}/score', [ExamCandidateController::class, 'updateScore']);

@@ -1,7 +1,7 @@
 export type Answer={
     id:number,
     content:string,
-    isCorrect:boolean,
+    is_correct:number,
     matchKey:string|null,
     orderIndex:number|null,
     createdAt: string;

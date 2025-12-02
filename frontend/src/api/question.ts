@@ -13,7 +13,7 @@ export async function addQuestion(form:CreateQuestion) {
 }
 
 export async function getQuestionsByExam(examId:number,query?:QueryData) {
-    return request<Question[]>(`/questions/exams/${examId}`, {
+    return request<any>(`/api/exams/${examId}/questions`, {
         method: "GET",
         params:query
     });

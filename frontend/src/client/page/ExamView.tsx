@@ -9,7 +9,7 @@ export type AnswerChoice = {
   questionId: number;
   userAnswer: string ; 
   correctAnswer: string;
-  isCorrect: boolean;
+  is_correct: number;
   children:AnswerChoice[]|null,
 };
 export default function ExamView() {
@@ -33,18 +33,18 @@ export default function ExamView() {
     async function fetchQuestions() {
       try {
         const res = await getQuestionsByExam(Number(id),{order:"orderIndex",direction:"ASC"});
-        const newShortQuestionChildren=sortTree(res);
+        const newShortQuestionChildren=sortTree(res.questions);
         setQuestions(newShortQuestionChildren);
         const initialAnswers: AnswerChoice[] = newShortQuestionChildren.map((q) => ({
           questionId: q.id,
           userAnswer: "",
           correctAnswer: q.type == "fill_blank"&&q.children.length==0? q.answers[0].content : "",
-          isCorrect: false,
+          is_correct: 0,
           children:q.children.length>0? q.children.map((q) => ({
             questionId: q.id,
             userAnswer: "",
             correctAnswer: q.type == "fill_blank" ? q.content : "",
-            isCorrect: false,
+            is_correct: 0,
             children:null,
           })):null
         }));
@@ -57,14 +57,15 @@ export default function ExamView() {
     }
     fetchQuestions();
   }, [id]);
-
+  console.log(answers)
   const handleAnswerSelect = useCallback(
     (
       index: number,
       userAnswer: string,
       correctAnswer: string,
-      isCorrect: boolean
+      is_correct: number
     ) => {
+      console.log({index,userAnswer,correctAnswer,is_correct});
       setAnswers((prev) => {
         const updated = [...prev]; // clone 1 lần
         const current = updated[index];
@@ -72,7 +73,7 @@ export default function ExamView() {
           ...current,
           userAnswer,
           correctAnswer,
-          isCorrect,
+          is_correct,
         };
         return updated;
       });

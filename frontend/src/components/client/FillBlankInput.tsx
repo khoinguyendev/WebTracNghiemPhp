@@ -9,7 +9,7 @@ type Props = {
         index: number,
         userAnswer: string,
         correctAnswer: string,
-        isCorrect: boolean
+        is_correct: number
     ) => void;
 };
 
@@ -34,7 +34,7 @@ export default function FillBlankInput({
                 index,
                 inputValue,
                 question.answers[0].content,
-                question.answers[0].isCorrect
+                question.answers[0].is_correct
             );
         }, 500); // 0.5s sau khi user ngưng nhập mới gọi
 

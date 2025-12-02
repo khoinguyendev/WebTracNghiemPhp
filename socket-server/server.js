@@ -100,9 +100,39 @@ app.post("/broadcast", (req, res) => {
 
 app.post("/start-exam", (req, res) => {
   const { event, data, room } = req.body;
-  console.log(`Starting exam: ${event} to room: ${room || "all"}`);
+  console.log(`Starting exam: ${event} to room: ${room || "all"}`,data);
   if (room) {
-    io.to(room).emit(event, data);
+    io.to(room).emit(event, {
+      candidate:roomsCandidates[room] || [],
+      time: data.time,
+    });
+  } else {
+    io.emit(event, data);
+  }
+  res.send({ status: "ok" });
+});
+
+app.post("/finnal-exam", (req, res) => {
+  const { event, data, room } = req.body;
+  console.log(`Starting exam: ${event} to room: ${room || "all"}`,data);
+  if (room) {
+    io.to(room).emit(event, {
+      roomId:room,
+      time: data.time,
+    });
+  } else {
+    io.emit(event, data);
+  }
+  res.send({ status: "ok" });
+});
+app.post("/score", (req, res) => {
+  const { event, data, room } = req.body;
+  console.log(`Score: ${event} to room: ${room || "all"}`,data);
+  if (room) {
+    io.to(room).emit(event, {
+      candidateId: data.candidateId,
+      score: data.score,
+    });
   } else {
     io.emit(event, data);
   }

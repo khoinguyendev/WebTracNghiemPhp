@@ -53,3 +53,11 @@
 /socket-server/node_modules
 /socket-server/*.log
 /socket-server/.env
+/socket-server/.DS_Store
+/socket-server/.vscode
+/socket-server/.idea
+/socket-server/*.suo
+/socket-server/*.ntvs*
+/socket-server/*.njsproj
+/socket-server/*.sln
+/socket-server/*.sw?

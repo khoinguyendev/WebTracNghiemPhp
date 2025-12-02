@@ -4,8 +4,10 @@ import { formatDateAmerica } from "@/utils/formatDate";
 import type { User } from "@/types/user";
 import YesNo from "@/components/client/YesNo";
 import type { Room } from "@/types/room";
+import Submit from "@/components/client/Submit";
+import ExportExcel from "@/components/admin/ExportExcel";
 export interface Candidate {
-  id: string;
+  id: number;
   identifier: string;
   name: string;
   birth_date?: string;
@@ -21,6 +23,7 @@ export default function Room({ room, initialCandidates }: RoomProps) {
   const [candidates, setCandidates] = useState<User[]>(() =>
     initialCandidates.map((c) => ({ ...c, status: "pending" }))
   );
+  console.log("Initial candidates:", candidates);
   useEffect(() => {
     // Join room khi vào component
     socket.emit("joinRoom", `room.${room.id}`);
@@ -54,20 +57,33 @@ export default function Room({ room, initialCandidates }: RoomProps) {
       );
       // console.log("Left candidate:", updatedCandidate);
     });
-
+    socket.on("candidate.score_updated", (data) => {
+      console.log("Cập nhật điểm thí sinh:", data);
+      setCandidates((prevCandidates) =>
+        prevCandidates.map((c) =>
+          c.id === data.candidateId ? { ...c, score: data.score } : c
+        )
+      );
+     
+    });
     // Cleanup: rời phòng khi unmount
     return () => {
       socket.emit("leaveRoom", { room: `room.${room.id}`, identifier: null });
       socket.off("candidate.verified");
       socket.off("candidate.left");
       socket.off("roomData");
+      socket.off("candidate.score_updated");
     };
   }, [room.id]);
 
   return (
     <div className="card overflow-auto p-4">
       <div className="mb-4">
-        <YesNo room={room} />
+        <div className="flex gap-2">
+          <YesNo room={room} />
+          <Submit room={room} />
+          <ExportExcel candidates={candidates} />
+        </div>
       </div>
       <table className="w-full text-sm border">
         <thead style={{ backgroundColor: "rgb(var(--color-muted))" }}>
@@ -75,6 +91,8 @@ export default function Room({ room, initialCandidates }: RoomProps) {
             <th className="px-4 py-2 text-left">Mã định danh</th>
             <th className="px-4 py-2 text-left">Tên</th>
             <th className="px-4 py-2 text-left">Ngày sinh</th>
+            <th className="px-4 py-2 text-left">Mã Đề</th>
+
             <th className="px-4 py-2 text-left">Điểm</th>
             <th className="px-4 py-2 text-left">Tình trạng</th>
           </tr>
@@ -88,6 +106,7 @@ export default function Room({ room, initialCandidates }: RoomProps) {
                 <td className="px-4 py-2">
                   {c.birth_date ? formatDateAmerica(c.birth_date) : "-"}
                 </td>
+                <td className="px-4 py-2">{c.exam_id}</td>
                 <td className="px-4 py-2">{c.score ?? "Chưa có"}</td>
                 <td
                   className={`px-4 py-2 ${

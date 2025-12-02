@@ -1,18 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, X } from "lucide-react";
 import type { Question } from "@/types/question";
 import type { AnswerChoice } from "@/client/page/ExamView";
 import ResultModal from "../modal/ResultModal";
+import CountdownTimer from "./CountdownTimer";
+import { socket } from "@/admin/tables/socket";
 
-type Props={
-    questions:Question[],
-    isAnswered:(index:number)=>boolean,
-    scrollToQuestion:(index:number)=>void
-    answers:AnswerChoice[]
-}
-export default function QuestionSidebar({ questions, isAnswered, scrollToQuestion, answers }:Props) {
+type Props = {
+  questions: Question[];
+  showAnswerP?: boolean;
+  isAnswered: (index: number) => boolean;
+  scrollToQuestion: (index: number) => void;
+  answers: AnswerChoice[];
+  candidateId?: number;
+};
+export default function QuestionSidebar({
+  questions,
+  isAnswered,
+  scrollToQuestion,
+  answers,
+  candidateId,
+  showAnswerP = true,
+}: Props) {
   const [open, setOpen] = useState(false);
-
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    
+    socket.on("candidate.finnal-exam", (data) => {
+      console.log("Nhận sự kiện finnal-exam từ server:", data);
+      setFinished(true);
+    });
+    return () => {
+      socket.off("candidate.finnal-exam");
+    };
+  }, []);
   return (
     <>
       {/* Nút mở ở mobile */}
@@ -77,7 +98,8 @@ export default function QuestionSidebar({ questions, isAnswered, scrollToQuestio
       {/* Sidebar cố định cho desktop */}
       <div className="w-80 hidden md:block">
         <div className="card p-4 sticky top-40">
-          <h3 className="font-semibold mb-4">Danh sách câu hỏi</h3>
+          {!showAnswerP && <CountdownTimer time={1} />}
+          <h3 className="font-semibold m-4">Danh sách câu hỏi</h3>
           <div className="grid grid-cols-5 gap-2 max-h-[40vh] overflow-y-auto">
             {questions.map((q, index) => (
               <button
@@ -106,7 +128,12 @@ export default function QuestionSidebar({ questions, isAnswered, scrollToQuestio
           </div>
 
           <div className="mt-6">
-            <ResultModal answers={answers} />
+            <ResultModal
+              answers={answers}
+              showAnswerP={showAnswerP}
+              finished={finished}
+              candidateId={candidateId}
+            />
           </div>
         </div>
       </div>

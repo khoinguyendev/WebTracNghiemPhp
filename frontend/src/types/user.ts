@@ -5,6 +5,7 @@ export type User = {
   birth_date: string;
   room_id: string;
   score: number | null;
+  exam_id: number | null;
   graded: boolean;
   status: "pending" | "verified" | "left";
   created_at: string;

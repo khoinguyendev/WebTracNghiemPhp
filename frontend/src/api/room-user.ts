@@ -24,6 +24,14 @@ export async function checkUser(id: string, identifier: string) {
     }
   );
 }
+
+export async function updateScore({score, id}: {score: number; id: number}) {
+  return request<any>(`api/exam-candidates/${id}/score`, {
+    method: "PUT",
+    data: {score},
+    withAuth: true,
+  });
+}
 export async function deleteExam(id: number) {
   return request<void>(`/exams/${id}`, {
     method: "DELETE",
